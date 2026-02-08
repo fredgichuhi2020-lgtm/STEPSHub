@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>STEPS Hub</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#0b77c5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-startup-image" href="splash/splash-640-1136.png" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2)" />
+  <link rel="apple-touch-startup-image" href="splash/splash-750-1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)" />
+  <link rel="apple-touch-startup-image" href="splash/splash-828-1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2)" />
+  <link rel="apple-touch-startup-image" href="splash/splash-1125-2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3)" />
+  <link rel="apple-touch-startup-image" href="splash/splash-1170-2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)" />
+  <link rel="apple-touch-startup-image" href="splash/splash-1242-2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3)" />
+  <link rel="apple-touch-startup-image" href="splash/splash-1284-2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3)" />
+  <link rel="apple-touch-startup-image" href="splash/splash-1536-2048.png" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2)" />
+  <link rel="apple-touch-startup-image" href="splash/splash-1668-2224.png" media="(device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2)" />
+  <link rel="apple-touch-startup-image" href="splash/splash-1668-2388.png" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2)" />
+  <link rel="apple-touch-startup-image" href="splash/splash-2048-2732.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2)" />
+  <link rel="stylesheet" href="styles.css?v=20260204pin2" />
+</head>
+<body class="requires-auth">
+  <div id="launchOverlay" class="launch-overlay show-auth">
+    <div class="launch-card">
+      <img src="assets/logo.png" alt="St Eunice logo" />
+      <div class="launch-title">Welcome to STEPS Hub</div>
+    </div>
+    <section id="authPanel" class="auth-panel active">
+      <div>
+        <label for="authPin">Access PIN</label>
+        <input type="password" id="authPin" placeholder="Enter PIN" />
+      </div>
+      <div class="auth-actions">
+        <button id="pinLoginBtn" onclick="window.pinLoginFallback && window.pinLoginFallback()">Log In</button>
+        <button id="pinLogoutBtn" class="danger" onclick="window.pinLogoutFallback && window.pinLogoutFallback()">Log Out</button>
+      </div>
+      <div id="authStatus" class="auth-note"></div>
+      <pre id="authErrorPanel" class="auth-error"></pre>
+      <div class="auth-note">Use the PIN provided by the administrator.</div>
+    </section>
+  </div>
+  <header class="site-header">
+    <div class="brand">
+      <img class="logo" src="assets/logo.png" alt="St Eunice Preparatory School logo" />
+      <h1>STEPS Hub</h1>
+    </div>
+    <div class="header-actions">
+      <span id="cloudStatus" class="cloud-status">Offline</span>
+      <button id="authToggleBtn" class="secondary">Sign In</button>
+      <button id="exportDataBtn" class="secondary admin-only">Export Data</button>
+      <button id="importDataBtn" class="secondary admin-only">Import Data</button>
+      <button id="restoreSeedBtn" class="secondary admin-only">Restore Spreadsheet</button>
+      <button id="exportCsvBtn" class="secondary admin-only">Export CSV</button>
+      <button id="resetDataBtn" class="danger admin-only">Reset Data</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="dashboard" role="tab">Dashboard</button>
+    <button class="tab" data-tab="attendance" role="tab">Attendance</button>
+    <button class="tab" data-tab="students" role="tab">Students</button>
+    <button class="tab" data-tab="fees" role="tab">Fees</button>
+    <button class="tab" data-tab="reports" role="tab">Reports</button>
+  </nav>
+
+  <main>
+    <section id="tab-dashboard" class="tab-panel active" role="tabpanel">
+      <div class="panel-header">
+        <div>
+          <label for="dashPeriod">Period</label>
+          <select id="dashPeriod">
+            <option value="week">Weekly</option>
+            <option value="month">Monthly</option>
+            <option value="term">Termly</option>
+          </select>
+        </div>
+        <div>
+          <label for="dashDate">Reference Date</label>
+          <input type="date" id="dashDate" />
+        </div>
+        <div>
+          <label for="dashClass">Class</label>
+          <select id="dashClass"></select>
+        </div>
+        <div>
+          <label for="dashFeesYear">Fees Year</label>
+          <input type="number" id="dashFeesYear" min="2000" />
+        </div>
+        <div>
+          <label for="dashFeesTerm">Fees Term</label>
+          <select id="dashFeesTerm">
+            <option value="Term 1">Term 1</option>
+            <option value="Term 2">Term 2</option>
+            <option value="Term 3">Term 3</option>
+          </select>
+        </div>
+        <div>
+          <button id="dashGenerateBtn">Update Dashboard</button>
+        </div>
+      </div>
+
+      <div id="dashTermRange" class="panel-header hidden">
+        <div>
+          <label for="dashTermSelect">Term</label>
+          <select id="dashTermSelect">
+            <option value="term1">Term 1</option>
+            <option value="term2">Term 2</option>
+            <option value="term3">Term 3</option>
+          </select>
+        </div>
+        <div>
+          <label for="dashTermFrom">Term Start</label>
+          <input type="date" id="dashTermFrom" />
+        </div>
+        <div>
+          <label for="dashTermTo">Term End</label>
+          <input type="date" id="dashTermTo" />
+        </div>
+      </div>
+
+      <h2 class="dash-heading">Attendance</h2>
+      <div class="dash-grid dash-grid-attendance">
+        <div class="dash-card">
+          <div class="dash-label">Present</div>
+          <div id="dashPresent" class="dash-value">0</div>
+        </div>
+        <div class="dash-card">
+          <div class="dash-label">Absent</div>
+          <div id="dashAbsent" class="dash-value">0</div>
+        </div>
+        <div class="dash-card">
+          <div class="dash-label">Unmarked</div>
+          <div id="dashUnmarked" class="dash-value">0</div>
+        </div>
+        <div class="dash-card">
+          <div class="dash-label">Attendance Rate</div>
+          <div id="dashRate" class="dash-value">0%</div>
+        </div>
+      </div>
+
+      <h2 class="dash-heading">Fees</h2>
+      <div class="dash-grid dash-grid-fees">
+        <div class="dash-card">
+          <div class="dash-label">Fees Collected (Week)</div>
+          <div id="dashFeesWeek" class="dash-value">KES 0</div>
+        </div>
+        <div class="dash-card">
+          <div class="dash-label">Fees Collected % (Term)</div>
+          <div id="dashFeesPercent" class="dash-value">0%</div>
+        </div>
+        <div class="dash-card">
+          <div class="dash-label">Fees Arrears (Term)</div>
+          <div id="dashFeesArrears" class="dash-value">KES 0</div>
+        </div>
+      </div>
+
+      <div id="dashSummary" class="report"></div>
+    </section>
+
+    <section id="tab-attendance" class="tab-panel active" role="tabpanel">
+      <div class="panel-header">
+        <div>
+          <label for="attendanceDate">Date</label>
+          <input type="date" id="attendanceDate" />
+        </div>
+        <div>
+          <label for="attendanceClass">Class</label>
+          <select id="attendanceClass"></select>
+        </div>
+        <div class="grow"></div>
+        <div>
+          <button id="markAllPresentBtn">Mark All Present</button>
+        </div>
+        <div>
+          <button id="fillTerm1Btn" class="secondary">Fill Missing Present (Term 1 → Today, Weekdays)</button>
+        </div>
+      </div>
+
+      <div id="attendanceList" class="list"></div>
+      <div id="attendanceEmpty" class="empty">No students in this class yet.</div>
+
+      <h2 class="dash-heading">Holidays Calendar</h2>
+      <div class="panel-header">
+        <div>
+          <label for="holidayDate">Holiday Date</label>
+          <input type="date" id="holidayDate" />
+        </div>
+        <div>
+          <button id="addHolidayBtn">Add Holiday</button>
+        </div>
+      </div>
+      <div id="holidayList" class="list"></div>
+    </section>
+
+    <section id="tab-students" class="tab-panel" role="tabpanel">
+      <div class="panel-header">
+        <form id="studentForm" class="form-row">
+          <div>
+            <label for="studentName">Student Name</label>
+            <input type="text" id="studentName" required />
+          </div>
+          <div>
+            <label for="studentAdm">Admission No.</label>
+            <input type="text" id="studentAdm" required />
+          </div>
+          <div>
+            <label for="studentClass">Class</label>
+            <select id="studentClass"></select>
+          </div>
+          <div>
+            <button type="submit">Add Student</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel-header">
+        <div>
+          <label for="filterClass">Filter Class</label>
+          <select id="filterClass"></select>
+        </div>
+        <div>
+          <label for="searchName">Search</label>
+          <input type="text" id="searchName" placeholder="Search name or adm no." />
+        </div>
+      </div>
+
+      <div id="studentsList" class="list"></div>
+      <div id="studentsEmpty" class="empty">No students added yet.</div>
+    </section>
+
+    <section id="tab-fees" class="tab-panel" role="tabpanel">
+      <div class="panel-header">
+        <div>
+          <label for="feesStudent">Student</label>
+          <select id="feesStudent"></select>
+        </div>
+        <div>
+          <label for="feesYear">Year</label>
+          <input type="number" id="feesYear" min="2000" />
+        </div>
+        <div>
+          <label for="feesTerm">Term</label>
+          <select id="feesTerm">
+            <option value="Term 1">Term 1</option>
+            <option value="Term 2">Term 2</option>
+            <option value="Term 3">Term 3</option>
+          </select>
+        </div>
+        <div>
+          <label for="feesExpected">Expected (KES)</label>
+          <input type="number" id="feesExpected" min="0" />
+        </div>
+        <div>
+          <label for="feesCarry">Carry-Over Arrears (KES)</label>
+          <input type="number" id="feesCarry" min="0" />
+        </div>
+        <div>
+          <label for="feesExtras">Extras/Adjustments (KES)</label>
+          <input type="number" id="feesExtras" min="0" />
+        </div>
+        <div>
+          <button id="saveExpectedBtn">Save Expected</button>
+        </div>
+      </div>
+
+      <div class="panel-header">
+        <div>
+          <label for="paymentDate">Payment Date</label>
+          <input type="date" id="paymentDate" />
+        </div>
+        <div>
+          <label for="paymentAmount">Amount (KES)</label>
+          <input type="number" id="paymentAmount" min="0" />
+        </div>
+        <div>
+          <label for="paymentMethod">Method</label>
+          <select id="paymentMethod">
+            <option value="Cash">Cash</option>
+            <option value="M-Pesa">M-Pesa</option>
+            <option value="Bank">Bank</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="grow"></div>
+        <div>
+          <button id="addPaymentBtn">Add Payment</button>
+        </div>
+      </div>
+
+      <div id="feesSummary" class="report"></div>
+      <div class="panel-header">
+        <div>
+          <button id="printStatementBtn" class="secondary">Print Statement</button>
+        </div>
+      </div>
+      <div id="statement" class="report"></div>
+    </section>
+
+    <section id="tab-reports" class="tab-panel" role="tabpanel">
+      <nav class="subtabs" role="tablist">
+        <button class="subtab active" data-subtab="attendance" role="tab">Attendance</button>
+        <button class="subtab" data-subtab="fees-summary" role="tab">Fees Summary</button>
+        <button class="subtab" data-subtab="top-debtors" role="tab">Top Debtors</button>
+      </nav>
+
+      <div id="subtab-attendance" class="subtab-panel active" role="tabpanel">
+        <div class="panel-header">
+          <div>
+            <label for="reportClass">Class</label>
+            <select id="reportClass"></select>
+          </div>
+          <div>
+            <label for="reportTermSelect">Term</label>
+            <select id="reportTermSelect">
+              <option value="term1">Term 1</option>
+              <option value="term2">Term 2</option>
+              <option value="term3">Term 3</option>
+            </select>
+          </div>
+          <div>
+            <label for="reportFrom">From</label>
+            <input type="date" id="reportFrom" />
+          </div>
+          <div>
+            <label for="reportTo">To</label>
+            <input type="date" id="reportTo" />
+          </div>
+          <div>
+            <button id="generateReportBtn">Generate</button>
+          </div>
+        <div>
+          <button id="printReportBtn" class="secondary">Print Term Report</button>
+        </div>
+        <div>
+          <button id="printAllFeeStatementsBtn" class="secondary">Print All Fee Statements</button>
+        </div>
+      </div>
+      <div id="reportSummary" class="report"></div>
+      <div id="reportPrintHeader" class="print-header hidden">
+        <div class="print-brand">
+          <img src="assets/logo.png" alt="Logo" />
+          <div>
+            <div class="print-title">STEPS Hub</div>
+            <div class="print-subtitle">Attendance Term Report</div>
+            <div id="reportPrintMeta" class="meta"></div>
+          </div>
+        </div>
+      </div>
+      </div>
+
+      <div id="subtab-fees-summary" class="subtab-panel" role="tabpanel">
+        <div class="panel-header">
+          <div>
+            <label for="feesReportYear">Fees Year</label>
+            <input type="number" id="feesReportYear" min="2000" />
+          </div>
+          <div>
+            <label for="feesReportTerm">Term</label>
+            <select id="feesReportTerm">
+              <option value="Term 1">Term 1</option>
+              <option value="Term 2">Term 2</option>
+              <option value="Term 3">Term 3</option>
+            </select>
+          </div>
+          <div>
+            <button id="generateFeesReportBtn">Fees Arrears Summary</button>
+          </div>
+        </div>
+        <div id="feesArrearsSummary" class="report"></div>
+      </div>
+
+      <div id="subtab-top-debtors" class="subtab-panel" role="tabpanel">
+        <div class="panel-header">
+          <div>
+            <label for="topDebtorsLimit">Top Debtors</label>
+            <input type="number" id="topDebtorsLimit" min="1" value="20" />
+          </div>
+          <div>
+            <button id="generateTopDebtorsBtn">Student Arrears List</button>
+          </div>
+        </div>
+        <div id="topDebtorsSummary" class="report"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="studentModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <div id="studentModalName" class="modal-title"></div>
+          <div id="studentModalMeta" class="meta"></div>
+        </div>
+        <button id="studentModalClose" class="secondary">Close</button>
+      </div>
+      <div class="panel-header">
+        <div>
+          <label for="studentModalYear">Fees Year</label>
+          <input type="number" id="studentModalYear" min="2000" />
+        </div>
+        <div>
+          <label for="studentModalTerm">Term</label>
+          <select id="studentModalTerm">
+            <option value="Term 1">Term 1</option>
+            <option value="Term 2">Term 2</option>
+            <option value="Term 3">Term 3</option>
+          </select>
+        </div>
+        <div>
+          <button id="studentModalRefresh">Refresh</button>
+        </div>
+        <div>
+          <button id="studentModalPrint" class="secondary">Print Fee Statement</button>
+        </div>
+      </div>
+      <div id="studentAttendanceSummary" class="report"></div>
+      <div id="studentFeesSummary" class="report"></div>
+      <div id="studentPrintHeader" class="print-header hidden">
+        <div class="print-brand">
+          <img src="assets/logo.png" alt="Logo" />
+          <div>
+            <div class="print-title">STEPS Hub</div>
+            <div class="print-subtitle">Student Fee Statement</div>
+            <div id="studentPrintMeta" class="meta"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <p>Data is stored locally in this browser (localStorage). <span class="meta">Build 2026-02-04c</span></p>
+  </footer>
+
+  <input type="file" id="importFileInput" accept="application/json" hidden />
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // Fallback loader if the CDN is blocked
+    (function loadSupabaseFallback() {
+      if (window.supabase) return;
+      const alt = document.createElement("script");
+      alt.src = "https://unpkg.com/@supabase/supabase-js@2";
+      alt.defer = true;
+      document.head.appendChild(alt);
+    })();
+  </script>
+  <script src="config.js"></script>
+  <script src="app.js?v=20260205pin4"></script>
+  <script>
+    // Failsafe auth helpers in case app.js fails to load
+    window.forceLogoutFallback = function () {
+      try { localStorage.clear(); } catch (_) {}
+      try { sessionStorage.clear(); } catch (_) {}
+      if (window.supabase && window.APP_CONFIG) {
+        const client = window.supabase.createClient(window.APP_CONFIG.supabaseUrl, window.APP_CONFIG.supabaseAnonKey, {
+          auth: { persistSession: true, autoRefreshToken: true, storage: window.localStorage }
+        });
+        client.auth.signOut().finally(() => location.reload());
+      } else {
+        location.reload();
+      }
+    };
+
+    window.authFallbackSignIn = async function () {
+      const email = document.getElementById("authEmail")?.value?.trim();
+      const password = document.getElementById("authPassword")?.value;
+      const panel = document.getElementById("authErrorPanel");
+      if (!email || !password) {
+        if (panel) { panel.style.display = "block"; panel.textContent = "Please enter email and password."; }
+        return;
+      }
+      if (!window.supabase || !window.APP_CONFIG) {
+        if (panel) { panel.style.display = "block"; panel.textContent = "Supabase client not available."; }
+        return;
+      }
+      try {
+        if (panel) { panel.style.display = "block"; panel.textContent = "Attempting login..."; }
+        let responded = false;
+        const client = window.supabase.createClient(window.APP_CONFIG.supabaseUrl, window.APP_CONFIG.supabaseAnonKey);
+        const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error("Login timeout (10s)")), 10000));
+        const result = await Promise.race([
+          client.auth.signInWithPassword({ email, password }),
+          timeout
+        ]);
+        responded = true;
+        const { data, error } = result || {};
+        if (error && panel) {
+          panel.style.display = "block";
+          panel.textContent = JSON.stringify(error, null, 2);
+        } else if (panel) {
+          panel.style.display = "block";
+          panel.textContent = "Login success. Checking session…";
+          const { data: s } = await client.auth.getSession();
+          panel.textContent = s?.session ? "Session stored. Reloading…" : "Login succeeded but session missing.";
+          if (s?.session) location.reload();
+        }
+      } catch (err) {
+        if (panel) { panel.style.display = "block"; panel.textContent = String(err); }
+      } finally {
+        // If nothing showed after attempting, keep a visible status
+        if (panel && panel.textContent === "Attempting login...") {
+          panel.style.display = "block";
+          panel.textContent = "No response from server. Please check network or try again.";
+        }
+      }
+    };
+
+    window.authFallbackSignUp = async function () {
+      const email = document.getElementById("authEmail")?.value?.trim();
+      const password = document.getElementById("authPassword")?.value;
+      const panel = document.getElementById("authErrorPanel");
+      if (!email || !password) {
+        if (panel) { panel.style.display = "block"; panel.textContent = "Please enter email and password."; }
+        return;
+      }
+      if (!window.supabase || !window.APP_CONFIG) {
+        if (panel) { panel.style.display = "block"; panel.textContent = "Supabase client not available."; }
+        return;
+      }
+      try {
+        const client = window.supabase.createClient(window.APP_CONFIG.supabaseUrl, window.APP_CONFIG.supabaseAnonKey, {
+          auth: { persistSession: true, autoRefreshToken: true, storage: window.localStorage }
+        });
+        const { error } = await client.auth.signUp({ email, password });
+        if (error && panel) {
+          panel.style.display = "block";
+          panel.textContent = JSON.stringify(error, null, 2);
+        } else if (panel) {
+          panel.style.display = "block";
+          panel.textContent = "Account created. Check your email to confirm, then sign in.";
+        }
+      } catch (err) {
+        if (panel) { panel.style.display = "block"; panel.textContent = String(err); }
+      }
+    };
+
+    window.authFallbackSignOut = async function () {
+      try {
+        if (window.supabase && window.APP_CONFIG) {
+        const client = window.supabase.createClient(window.APP_CONFIG.supabaseUrl, window.APP_CONFIG.supabaseAnonKey, {
+          auth: { persistSession: true, autoRefreshToken: true, storage: window.localStorage }
+        });
+          await client.auth.signOut();
+        }
+      } catch (_) {}
+      location.reload();
+    };
+
+    window.runDiagnosticsFallback = async function () {
+      const panel = document.getElementById("authDiag");
+      if (!panel) return;
+      panel.style.display = "block";
+      const lines = [];
+      lines.push("Diagnostics");
+      lines.push("Origin: " + location.origin);
+      lines.push("Path: " + location.pathname);
+      lines.push("Supabase lib: " + (window.supabase ? "loaded" : "missing"));
+      lines.push("APP_CONFIG: " + (window.APP_CONFIG ? "loaded" : "missing"));
+      if (window.APP_CONFIG) {
+        lines.push("supabaseUrl: " + window.APP_CONFIG.supabaseUrl);
+      }
+      try {
+        const healthUrl = window.APP_CONFIG ? window.APP_CONFIG.supabaseUrl + "/auth/v1/health" : "";
+        if (healthUrl) {
+          const res = await fetch(healthUrl, { method: "GET" });
+          lines.push("Auth health: " + res.status);
+        }
+      } catch (err) {
+        lines.push("Auth health error: " + String(err));
+      }
+      panel.textContent = lines.join("\\n");
+    };
+
+    window.checkSessionFallback = async function () {
+      const panel = document.getElementById("authDiag");
+      if (!panel) return;
+      panel.style.display = "block";
+      if (!window.supabase || !window.APP_CONFIG) {
+        panel.textContent = "Supabase client not available.";
+        return;
+      }
+      try {
+        const client = window.supabase.createClient(window.APP_CONFIG.supabaseUrl, window.APP_CONFIG.supabaseAnonKey, {
+          auth: { persistSession: true, autoRefreshToken: true, storage: window.localStorage }
+        });
+        const { data } = await client.auth.getSession();
+        panel.textContent = data?.session ? "Session exists: " + data.session.user?.email : "No session found.";
+      } catch (err) {
+        panel.textContent = "Session check error: " + String(err);
+      }
+    };
+
+    function applyPinRoleUI() {
+      const role = localStorage.getItem("stepshub_pin_role");
+      const overlay = document.getElementById("launchOverlay");
+      const authPanel = document.getElementById("authPanel");
+      if (role) {
+        document.body.classList.remove("requires-auth");
+        if (overlay) {
+          overlay.classList.add("hidden");
+          overlay.classList.remove("show-auth");
+        }
+        if (authPanel) {
+          authPanel.classList.remove("active");
+        }
+      }
+    }
+
+    window.pinLoginFallback = function () {
+      const pin = document.getElementById("authPin")?.value?.trim();
+      const panel = document.getElementById("authErrorPanel");
+      if (!window.APP_CONFIG) {
+        if (panel) { panel.style.display = "block"; panel.textContent = "Config not loaded."; }
+        return;
+      }
+      if (!pin) {
+        if (panel) { panel.style.display = "block"; panel.textContent = "Enter PIN to continue."; }
+        return;
+      }
+      if (pin === String(window.APP_CONFIG.adminPin)) {
+        localStorage.setItem("stepshub_pin_role", "admin");
+      } else if (pin === String(window.APP_CONFIG.userPin)) {
+        localStorage.setItem("stepshub_pin_role", "user");
+      } else {
+        if (panel) { panel.style.display = "block"; panel.textContent = "Invalid PIN."; }
+        return;
+      }
+      applyPinRoleUI();
+      location.reload();
+    };
+
+    window.pinLogoutFallback = function () {
+      localStorage.removeItem("stepshub_pin_role");
+      location.reload();
+    };
+
+    // Apply PIN role on load in case app.js fails early
+    setTimeout(applyPinRoleUI, 0);
+  </script>
+</body>
+</html>
